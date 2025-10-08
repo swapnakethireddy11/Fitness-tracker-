@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness Goals & Logs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-blue-50 to-white text-gray-800 min-h-screen flex flex-col items-center p-4">
+
+  <!-- 🔹 NAVIGATION BAR -->
+  <nav class="w-full bg-blue-600 text-white py-3 shadow-md mb-6">
+    <div class="max-w-4xl mx-auto flex justify-between items-center px-4">
+      <h1 class="text-xl font-semibold">🎯 Fitness Goals & Logs</h1>
+      <div class="space-x-4">
+        <a href="index.html" class="font-medium hover:underline underline-offset-2">Home</a>
+        <a href="goals.html" class="font-medium hover:underline underline-offset-2">Goals & Logs</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- GOAL SETTING -->
+  <section class="bg-white rounded-2xl shadow-md p-6 w-full max-w-4xl mb-6 border border-blue-100">
+    <h2 class="text-xl font-semibold mb-4 text-blue-700">Set Weekly Goal</h2>
+    <form id="goalForm" class="grid gap-4 sm:grid-cols-3">
+      <input type="number" id="goalCalories" placeholder="Calories goal" required class="border border-gray-300 rounded-lg p-2 w-full" />
+      <input type="number" id="goalDuration" placeholder="Duration goal (mins)" required class="border border-gray-300 rounded-lg p-2 w-full" />
+      <button type="submit" class="bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">Set Goal</button>
+    </form>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="bg-blue-100 rounded-2xl shadow p-6 w-full max-w-4xl mb-6">
+    <h3 class="text-lg font-semibold mb-2 text-blue-700">Your Progress</h3>
+    <div class="mb-2">Calories Burned:</div>
+    <div class="w-full bg-gray-300 h-4 rounded-lg mb-4">
+      <div id="calorieProgress" class="bg-green-500 h-4 rounded-lg" style="width: 0%;"></div>
+    </div>
+    <div class="mb-2">Workout Duration:</div>
+    <div class="w-full bg-gray-300 h-4 rounded-lg">
+      <div id="durationProgress" class="bg-yellow-500 h-4 rounded-lg" style="width: 0%;"></div>
+    </div>
+  </section>
+
+  <!-- LOGS -->
+  <section class="bg-white rounded-2xl shadow-md p-6 w-full max-w-4xl border border-blue-100 mb-6">
+    <h2 class="text-xl font-semibold mb-4 text-blue-700">All Workout Logs</h2>
+    <ul id="logList" class="space-y-3"></ul>
+  </section>
+
+  <!-- 🧹 CLEAR DATA BUTTON -->
+  <button id="clearDataBtn" class="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700 transition">
+    🧹 Clear All Data
+  </button>
+
+  <script>
+    const logList = document.getElementById("logList");
+    const goalForm = document.getElementById("goalForm");
+    const calorieProgress = document.getElementById("calorieProgress");
+    const durationProgress = document.getElementById("durationProgress");
+    const clearBtn = document.getElementById("clearDataBtn");
+
+    let workouts = JSON.parse(localStorage.getItem("workouts")) || [];
+    let goals = JSON.parse(localStorage.getItem("goals")) || { calories: 0, duration: 0 };
+
+    function renderLogs() {
+      logList.innerHTML = "";
+      let totalCal = 0, totalDur = 0;
+
+      workouts.forEach(w => {
+        totalCal += w.calories;
+        totalDur += w.duration;
+        const li = document.createElement("li");
+        li.className = "flex justify-between bg-blue-50 p-3 rounded-lg border border-blue-100";
+        li.innerHTML = `<div><strong>${w.exercise}</strong> - ${w.duration} mins | ${w.calories} kcal | ${w.date}</div>`;
+        logList.appendChild(li);
+      });
+
+      updateProgress(totalCal, totalDur);
+    }
+
+    function updateProgress(calories, duration) {
+      if (goals.calories > 0) {
+        calorieProgress.style.width = Math.min((calories / goals.calories) * 100, 100) + "%";
+      }
+      if (goals.duration > 0) {
+        durationProgress.style.width = Math.min((duration / goals.duration) * 100, 100) + "%";
+      }
+    }
+
+    goalForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const calories = parseInt(document.getElementById("goalCalories").value);
+      const duration = parseInt(document.getElementById("goalDuration").value);
+      goals = { calories, duration };
+      localStorage.setItem("goals", JSON.stringify(goals));
+      alert("Goals updated successfully!");
+      renderLogs();
+    });
+
+    // 🧹 Clear Data
+    clearBtn.addEventListener("click", () => {
+      if (confirm("Are you sure you want to clear all saved data? This cannot be undone.")) {
+        localStorage.clear();
+        workouts = [];
+        goals = { calories: 0, duration: 0 };
+        renderLogs();
+        alert("All data has been cleared!");
+        location.reload();
+      }
+    });
+
+    renderLogs();
+  </script>
+</body>
+</html>

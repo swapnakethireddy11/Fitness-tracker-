@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness Tracker Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-b from-blue-50 to-white text-gray-800 min-h-screen flex flex-col items-center p-4">
+
+  <!-- 🔹 NAVIGATION BAR -->
+  <nav class="w-full bg-blue-600 text-white py-3 shadow-md mb-6">
+    <div class="max-w-4xl mx-auto flex justify-between items-center px-4">
+      <h1 class="text-xl font-semibold">🏋️ Fitness Tracker Pro</h1>
+      <div class="space-x-4">
+        <a href="index.html" class="font-medium hover:underline underline-offset-2">Home</a>
+        <a href="goals.html" class="font-medium hover:underline underline-offset-2">Goals & Logs</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header class="w-full max-w-4xl text-center mb-6">
+    <p class="text-gray-600">Track your workouts, calories, and progress over time!</p>
+  </header>
+
+  <!-- FORM -->
+  <section class="bg-white rounded-2xl shadow-md p-6 w-full max-w-4xl mb-6 border border-blue-100">
+    <h2 class="text-xl font-semibold mb-4 text-blue-700">Add Workout</h2>
+    <form id="workoutForm" class="grid gap-4 sm:grid-cols-4">
+      <input type="text" id="exercise" placeholder="Exercise name" required class="border border-gray-300 rounded-lg p-2 w-full" />
+      <input type="number" id="duration" placeholder="Duration (mins)" required class="border border-gray-300 rounded-lg p-2 w-full" />
+      <input type="number" id="calories" placeholder="Calories burned" required class="border border-gray-300 rounded-lg p-2 w-full" />
+      <input type="date" id="date" class="border border-gray-300 rounded-lg p-2 w-full" required />
+      <button type="submit" class="sm:col-span-4 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">Add Workout</button>
+    </form>
+  </section>
+
+  <!-- SUMMARY + CLEAR BUTTON -->
+  <section class="bg-blue-100 rounded-2xl shadow p-6 w-full max-w-4xl mb-6 text-center">
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div>
+        <h3 class="text-2xl font-bold text-blue-700" id="totalWorkouts">0</h3>
+        <p class="text-gray-600">Workouts</p>
+      </div>
+      <div>
+        <h3 class="text-2xl font-bold text-blue-700" id="totalDuration">0</h3>
+        <p class="text-gray-600">Minutes</p>
+      </div>
+      <div>
+        <h3 class="text-2xl font-bold text-blue-700" id="totalCalories">0</h3>
+        <p class="text-gray-600">Calories</p>
+      </div>
+    </div>
+
+    <!-- 🧹 CLEAR DATA BUTTON -->
+    <button id="clearDataBtn" class="bg-red-600 text-white px-5 py-2 rounded-lg hover:bg-red-700 transition">
+      🧹 Clear All Data
+    </button>
+  </section>
+
+  <!-- CHART -->
+  <section class="bg-white rounded-2xl shadow-md p-6 w-full max-w-4xl border border-blue-100">
+    <h2 class="text-xl font-semibold mb-4 text-blue-700">Progress Chart (Calories Burned)</h2>
+    <canvas id="calorieChart"></canvas>
+  </section>
+
+  <script>
+    const form = document.getElementById("workoutForm");
+    const totalWorkouts = document.getElementById("totalWorkouts");
+    const totalDuration = document.getElementById("totalDuration");
+    const totalCalories = document.getElementById("totalCalories");
+    const clearBtn = document.getElementById("clearDataBtn");
+
+    let workouts = JSON.parse(localStorage.getItem("workouts")) || [];
+
+    const chartCtx = document.getElementById("calorieChart").getContext("2d");
+    const calorieChart = new Chart(chartCtx, {
+      type: "bar",
+      data: { labels: [], datasets: [{ label: "Calories Burned", data: [], backgroundColor: "rgba(59,130,246,0.8)" }] },
+      options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    function render() {
+      const totalDur = workouts.reduce((sum, w) => sum + w.duration, 0);
+      const totalCal = workouts.reduce((sum, w) => sum + w.calories, 0);
+      totalWorkouts.textContent = workouts.length;
+      totalDuration.textContent = totalDur;
+      totalCalories.textContent = totalCal;
+
+      calorieChart.data.labels = workouts.map(w => w.date);
+      calorieChart.data.datasets[0].data = workouts.map(w => w.calories);
+      calorieChart.update();
+    }
+
+    function save() {
+      localStorage.setItem("workouts", JSON.stringify(workouts));
+    }
+
+    // ✅ Add workout
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const exercise = document.getElementById("exercise").value;
+      const duration = parseInt(document.getElementById("duration").value);
+      const calories = parseInt(document.getElementById("calories").value);
+      const date = document.getElementById("date").value;
+      workouts.push({ exercise, duration, calories, date });
+      save();
+      form.reset();
+      render();
+    });
+
+    // 🧹 Clear Data
+    clearBtn.addEventListener("click", () => {
+      if (confirm("Are you sure you want to clear all saved data? This cannot be undone.")) {
+        localStorage.clear();
+        workouts = [];
+        render();
+        alert("All data has been cleared!");
+        location.reload();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
